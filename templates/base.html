@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}AI Risk Assessment — Tesco Donnybrook{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-brand">
+        <span class="brand-logo">🛒</span>
+        <div>
+          <div class="brand-title">Tesco Donnybrook</div>
+          <div class="brand-subtitle">AI Health &amp; Safety Risk Assessment System</div>
+        </div>
+      </div>
+      <nav class="site-nav">
+        <a href="{{ url_for('index') }}" class="nav-link {% if request.endpoint == 'index' %}active{% endif %}">New Assessment</a>
+        <a href="{{ url_for('triage') }}" class="nav-link {% if request.endpoint == 'triage' %}active{% endif %}">Quick Triage</a>
+        <a href="{{ url_for('dashboard') }}" class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>Powered by Claude AI &bull; Compliant with Safety, Health and Welfare at Work Act 2005 &bull; HSA Guidelines</p>
+    <p>{{ store.store_name }} &bull; {{ store.store_address }}</p>
+  </footer>
+</body>
+</html>

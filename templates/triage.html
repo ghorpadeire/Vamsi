@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Quick Triage — Tesco Donnybrook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>⚡ Quick Triage</h1>
+  <p class="page-subtitle">Get an instant risk rating for a single observed hazard. Results in seconds.</p>
+</div>
+
+<div class="triage-layout">
+  <div class="card triage-card">
+    <h2 class="card-title">Describe the Hazard</h2>
+    <form action="{{ url_for('triage') }}" method="post" class="triage-form">
+      <div class="form-group">
+        <label for="description">What have you observed? <span class="required">*</span></label>
+        <textarea id="description" name="description" rows="5"
+          placeholder="e.g. There is a large wet patch on the main shop floor aisle near the fruit and veg section. No wet floor sign has been put out yet and customers are walking through it."
+          required minlength="10"></textarea>
+      </div>
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">⚡ Triage Now</button>
+        <a href="{{ url_for('index') }}" class="btn btn-secondary">Full Assessment →</a>
+      </div>
+    </form>
+  </div>
+
+  <div class="card info-card">
+    <h3 class="card-title">What Quick Triage Does</h3>
+    <ol class="triage-steps">
+      <li>Identifies the hazard category and zone</li>
+      <li>Scores likelihood and severity (5×5 matrix)</li>
+      <li>Returns a risk band: Low / Medium / High / Critical</li>
+      <li>Gives you one immediate action to take right now</li>
+      <li>Tells you whether to escalate to the manager</li>
+    </ol>
+    <div class="risk-band-legend">
+      <div class="band-item band-low">Low (1–4): Monitor annually</div>
+      <div class="band-item band-medium">Medium (5–9): Reduce where practicable</div>
+      <div class="band-item band-high">High (10–16): Act within 24 hours</div>
+      <div class="band-item band-critical">Critical (17–25): STOP — act immediately</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

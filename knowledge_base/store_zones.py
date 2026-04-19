@@ -1,0 +1,103 @@
+STORE_ZONES = [
+    "shop_floor",
+    "warehouse_stockroom",
+    "cold_storage",
+    "staff_canteen",
+    "loading_bay",
+    "car_park",
+    "self_checkout",
+    "customer_toilets",
+    "staff_area",
+    "pharmacy",
+    "bakery",
+    "deli_counter",
+    "electrical_room",
+    "waste_area",
+]
+
+ZONE_DESCRIPTIONS = {
+    "shop_floor": {
+        "label": "Shop Floor",
+        "description": "Main retail area including all product aisles, promotional areas, and tills.",
+        "key_hazards": ["slips/trips", "manual handling", "crowd management", "customer interactions"],
+        "typical_activities": ["shelf stacking", "stock rotation", "customer service", "till operation"],
+    },
+    "warehouse_stockroom": {
+        "label": "Warehouse / Stockroom",
+        "description": "Back-of-store storage area for pallets, cages, and bulk stock.",
+        "key_hazards": ["manual handling", "working at height", "forklift/pallet truck", "falling objects"],
+        "typical_activities": ["pallet handling", "cage movement", "stock picking", "waste compaction"],
+    },
+    "cold_storage": {
+        "label": "Cold Storage / Walk-in Fridge/Freezer",
+        "description": "Refrigerated and frozen storage rooms for perishable goods.",
+        "key_hazards": ["cold stress", "slips on ice", "asphyxiation risk (CO2)", "manual handling"],
+        "typical_activities": ["stock rotation", "temperature checks", "cleaning"],
+    },
+    "staff_canteen": {
+        "label": "Staff Canteen / Break Room",
+        "description": "Staff rest and dining area.",
+        "key_hazards": ["burns/scalds", "slips", "electrical (microwave/kettle)", "fire"],
+        "typical_activities": ["food preparation", "eating/drinking", "rest breaks"],
+    },
+    "loading_bay": {
+        "label": "Loading Bay",
+        "description": "Goods-in area for delivery vehicles including dock levellers and roller shutters.",
+        "key_hazards": ["vehicle-pedestrian conflict", "manual handling", "falls from height", "crush injuries"],
+        "typical_activities": ["goods receipt", "delivery unloading", "cage/pallet movement"],
+    },
+    "car_park": {
+        "label": "Car Park",
+        "description": "External customer and staff car parking area including trolley bays.",
+        "key_hazards": ["vehicle-pedestrian conflict", "slips/trips", "aggression/lone working", "poor lighting"],
+        "typical_activities": ["trolley collection", "parking", "deliveries", "lone working"],
+    },
+    "self_checkout": {
+        "label": "Self-Checkout Area",
+        "description": "Customer self-service checkout zone with attendant supervision.",
+        "key_hazards": ["repetitive strain", "customer conflict", "electrical equipment", "slips"],
+        "typical_activities": ["till monitoring", "customer assistance", "cash handling"],
+    },
+    "customer_toilets": {
+        "label": "Customer Toilets",
+        "description": "Public-access toilet facilities.",
+        "key_hazards": ["slips on wet floors", "biological hazards", "lone working", "sharps"],
+        "typical_activities": ["cleaning", "restocking", "inspection"],
+    },
+    "staff_area": {
+        "label": "Staff Areas / Offices",
+        "description": "Staff-only areas including locker rooms, manager's office, and corridors.",
+        "key_hazards": ["DSE/ergonomic", "slips/trips", "fire egress", "stress"],
+        "typical_activities": ["office work", "changing", "locker access"],
+    },
+    "pharmacy": {
+        "label": "Pharmacy",
+        "description": "In-store pharmacy dispensing and consultation area.",
+        "key_hazards": ["chemical/medication exposure", "sharps disposal", "stress/workload", "robbery risk"],
+        "typical_activities": ["dispensing", "customer consultation", "medication storage"],
+    },
+    "bakery": {
+        "label": "Bakery",
+        "description": "In-store bakery production and display area.",
+        "key_hazards": ["burns/scalds from ovens", "flour dust inhalation", "cuts (blades)", "slips"],
+        "typical_activities": ["baking", "slicing", "display filling", "cleaning"],
+    },
+    "deli_counter": {
+        "label": "Deli / Hot Food Counter",
+        "description": "Food preparation and service counter for hot and cold deli items.",
+        "key_hazards": ["burns/scalds", "cuts (slicers/knives)", "food hygiene", "slips"],
+        "typical_activities": ["food preparation", "slicing", "serving", "cleaning equipment"],
+    },
+    "electrical_room": {
+        "label": "Electrical / Plant Room",
+        "description": "Technical areas housing electrical panels, refrigeration plant, and utilities.",
+        "key_hazards": ["electrocution", "arc flash", "fire", "restricted access"],
+        "typical_activities": ["maintenance", "inspection", "emergency isolation"],
+    },
+    "waste_area": {
+        "label": "Waste / Compactor Area",
+        "description": "External or semi-enclosed area for waste management including balers and compactors.",
+        "key_hazards": ["crush injuries (baler/compactor)", "manual handling", "biological waste", "fire"],
+        "typical_activities": ["cardboard baling", "waste segregation", "bin emptying"],
+    },
+}

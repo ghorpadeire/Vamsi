@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Tesco Donnybrook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>H&amp;S Dashboard</h1>
+  <p class="page-subtitle">{{ store.store_name }} &bull; {{ store.store_address }}</p>
+</div>
+
+<!-- Summary KPIs -->
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-number">{{ summary.total_assessments }}</span>
+    <span class="kpi-label">Total Assessments</span>
+  </div>
+  <div class="kpi-card kpi-critical">
+    <span class="kpi-number">{{ summary.critical }}</span>
+    <span class="kpi-label">Critical Risk</span>
+  </div>
+  <div class="kpi-card kpi-high">
+    <span class="kpi-number">{{ summary.high }}</span>
+    <span class="kpi-label">High Risk</span>
+  </div>
+  <div class="kpi-card kpi-medium">
+    <span class="kpi-number">{{ summary.medium }}</span>
+    <span class="kpi-label">Medium Risk</span>
+  </div>
+  <div class="kpi-card kpi-low">
+    <span class="kpi-number">{{ summary.low }}</span>
+    <span class="kpi-label">Low Risk</span>
+  </div>
+  <div class="kpi-card">
+    <span class="kpi-number">{{ summary.open_capas }}</span>
+    <span class="kpi-label">Open CAPA Actions</span>
+  </div>
+</div>
+
+{% if not audit_log %}
+<div class="empty-state">
+  <p>No assessments have been submitted yet.</p>
+  <a href="{{ url_for('index') }}" class="btn btn-primary">+ New Assessment</a>
+</div>
+{% else %}
+<div class="card">
+  <h2 class="card-title">Assessment Log</h2>
+  <div class="table-scroll">
+    <table class="audit-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Date &amp; Time</th>
+          <th>Zone</th>
+          <th>Reporter</th>
+          <th>Hazards</th>
+          <th>Overall Risk</th>
+          <th>CAPA Actions</th>
+          <th>Report</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in audit_log %}
+        <tr>
+          <td>{{ entry.id }}</td>
+          <td>{{ entry.timestamp[:19] | replace('T', ' ') }}</td>
+          <td>{{ entry.zone_label }}</td>
+          <td>{{ entry.reporter_name }}<br><small>{{ entry.reporter_role }}</small></td>
+          <td class="text-center">{{ entry.hazard_count }}</td>
+          <td>
+            <span class="band-pill" style="background: {{ risk_colours.get(entry.overall_risk, '#888') }};">
+              {{ entry.overall_risk | upper }}
+            </span>
+          </td>
+          <td class="text-center">{{ entry.capa_count }}</td>
+          <td>
+            <a href="{{ url_for('view_report', filename=entry.report_file) }}" target="_blank" class="btn btn-sm">📄 View</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endif %}
+
+<div class="dashboard-actions">
+  <a href="{{ url_for('index') }}" class="btn btn-primary">+ New Assessment</a>
+  <a href="{{ url_for('triage') }}" class="btn btn-secondary">⚡ Quick Triage</a>
+</div>
+{% endblock %}

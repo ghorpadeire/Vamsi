@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}New Risk Assessment — Tesco Donnybrook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>New Risk Assessment</h1>
+  <p class="page-subtitle">Submit a hazard observation to generate a full SSOW and CAPA report powered by AI.</p>
+</div>
+
+<div class="card-grid">
+  <div class="card form-card">
+    <h2 class="card-title">Hazard Observation Form</h2>
+    <form action="{{ url_for('assess') }}" method="post" class="assessment-form">
+
+      <div class="form-section">
+        <h3 class="section-label">Reporter Details</h3>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="reporter_name">Your Name</label>
+            <input type="text" id="reporter_name" name="reporter_name" placeholder="e.g. Jane Murphy" required>
+          </div>
+          <div class="form-group">
+            <label for="reporter_role">Your Role</label>
+            <input type="text" id="reporter_role" name="reporter_role" placeholder="e.g. Section Manager">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-label">Hazard Location</h3>
+        <div class="form-group">
+          <label for="zone">Store Zone <span class="required">*</span></label>
+          <select id="zone" name="zone" required>
+            <option value="">— Select zone —</option>
+            {% for z in zones %}
+              <option value="{{ z.key }}" data-desc="{{ z.description }}">{{ z.label }}</option>
+            {% endfor %}
+          </select>
+          <span class="zone-hint" id="zone-hint"></span>
+        </div>
+      </div>
+
+      <div class="form-section">
+        <h3 class="section-label">Hazard Observation</h3>
+        <div class="form-group">
+          <label for="report">Describe what you have observed <span class="required">*</span></label>
+          <textarea id="report" name="report" rows="8" placeholder="Describe the hazard, location within the zone, any existing controls in place, approximate time observed, and any immediate actions already taken. The more detail you provide, the more accurate the AI assessment will be." required minlength="20"></textarea>
+          <span class="char-count" id="char-count">0 characters</span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary btn-large">
+          <span class="btn-icon">🔍</span> Generate Risk Assessment
+        </button>
+        <p class="form-note">This will generate a full SSOW and CAPA plan. The AI assessment typically takes 10–20 seconds.</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="sidebar">
+    <div class="card info-card">
+      <h3 class="card-title">Quick Triage</h3>
+      <p>For an immediate hazard that needs a fast risk rating, use the Quick Triage tool.</p>
+      <a href="{{ url_for('triage') }}" class="btn btn-secondary">⚡ Quick Triage</a>
+    </div>
+
+    <div class="card info-card">
+      <h3 class="card-title">Zone Guide</h3>
+      <ul class="zone-list">
+        {% for z in zones %}
+          <li class="zone-item">
+            <strong>{{ z.label }}</strong>
+            <span>{{ z.description[:80] }}{% if z.description|length > 80 %}…{% endif %}</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="card info-card legislative-card">
+      <h3 class="card-title">Legislative Framework</h3>
+      <ul class="leg-list">
+        <li>Safety, Health and Welfare at Work Act 2005</li>
+        <li>General Application Regulations 2007</li>
+        <li>HSA Guidelines &amp; Codes of Practice</li>
+      </ul>
+      <p class="hsa-contact">HSA Infoline: <strong>1890 289 389</strong></p>
+    </div>
+  </div>
+</div>
+
+<script>
+  const zoneSelect = document.getElementById('zone');
+  const zoneHint = document.getElementById('zone-hint');
+  const reportArea = document.getElementById('report');
+  const charCount = document.getElementById('char-count');
+
+  zoneSelect.addEventListener('change', () => {
+    const opt = zoneSelect.options[zoneSelect.selectedIndex];
+    zoneHint.textContent = opt.dataset.desc || '';
+  });
+
+  reportArea.addEventListener('input', () => {
+    charCount.textContent = reportArea.value.length + ' characters';
+  });
+</script>
+{% endblock %}

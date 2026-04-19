@@ -1,0 +1,235 @@
+{% extends "base.html" %}
+{% block title %}Assessment Result — {{ entry.zone_label }}{% endblock %}
+
+{% block content %}
+{% set assessment = entry.result.assessment %}
+{% set ssow = entry.result.ssow %}
+{% set capa = entry.result.capa %}
+{% set overall_colour = risk_colours.get(assessment.overall_risk_level, '#666') %}
+
+<div class="page-header">
+  <h1>Risk Assessment: {{ entry.zone_label }}</h1>
+  <p class="page-subtitle">
+    Generated {{ entry.timestamp[:19] | replace('T', ' at ') }} &bull;
+    Reported by {{ entry.reporter_name }} ({{ entry.reporter_role }})
+  </p>
+</div>
+
+<!-- Overall Risk Banner -->
+<div class="risk-banner" style="background: {{ overall_colour }};">
+  <div class="risk-banner-inner">
+    <span class="risk-banner-label">Overall Risk Level:</span>
+    <span class="risk-banner-value">{{ assessment.overall_risk_level | upper }}</span>
+    {% if assessment.immediate_action_required %}
+      <span class="urgent-badge">⚠ IMMEDIATE ACTION REQUIRED</span>
+    {% endif %}
+  </div>
+</div>
+
+{% if assessment.immediate_action_required and assessment.immediate_action_description %}
+<div class="alert alert-critical">
+  <strong>Immediate Action:</strong> {{ assessment.immediate_action_description }}
+</div>
+{% endif %}
+
+<!-- Summary -->
+<div class="card">
+  <h2 class="card-title">Assessment Summary</h2>
+  <p>{{ assessment.summary }}</p>
+  <div class="summary-stats">
+    <div class="stat-box">
+      <span class="stat-number">{{ assessment.hazards | length }}</span>
+      <span class="stat-label">Hazards Identified</span>
+    </div>
+    <div class="stat-box">
+      <span class="stat-number">{{ capa.summary.total_actions }}</span>
+      <span class="stat-label">CAPA Actions</span>
+    </div>
+    <div class="stat-box" style="border-color: #b71c1c;">
+      <span class="stat-number" style="color:#b71c1c;">{{ capa.summary.by_risk_band.critical }}</span>
+      <span class="stat-label">Critical</span>
+    </div>
+    <div class="stat-box" style="border-color: #e65100;">
+      <span class="stat-number" style="color:#e65100;">{{ capa.summary.by_risk_band.high }}</span>
+      <span class="stat-label">High</span>
+    </div>
+    <div class="stat-box" style="border-color: #f57f17;">
+      <span class="stat-number" style="color:#f57f17;">{{ capa.summary.by_risk_band.medium }}</span>
+      <span class="stat-label">Medium</span>
+    </div>
+    <div class="stat-box" style="border-color: #2e7d32;">
+      <span class="stat-number" style="color:#2e7d32;">{{ capa.summary.by_risk_band.low }}</span>
+      <span class="stat-label">Low</span>
+    </div>
+  </div>
+</div>
+
+<!-- Hazard Table -->
+<div class="card">
+  <h2 class="card-title">Identified Hazards</h2>
+  <div class="table-scroll">
+    <table class="hazard-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Hazard Category</th>
+          <th>Description</th>
+          <th>Likelihood</th>
+          <th>Severity</th>
+          <th>Risk Score</th>
+          <th>Band</th>
+          <th>Responsible</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for h in assessment.hazards %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td>{{ h.category | replace('_', ' ') | title }}</td>
+          <td>{{ h.description }}</td>
+          <td>{{ h.likelihood }} — {{ h.likelihood_label }}</td>
+          <td>{{ h.severity }} — {{ h.severity_label }}</td>
+          <td class="score-cell" style="color: {{ risk_colours.get(h.risk_band, '#666') }};">
+            <strong>{{ h.risk_score }}</strong>
+          </td>
+          <td>
+            <span class="band-pill" style="background: {{ risk_colours.get(h.risk_band, '#666') }};">
+              {{ h.risk_band | upper }}
+            </span>
+          </td>
+          <td>{{ h.responsible_person }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- SSOW Section -->
+<div class="card">
+  <h2 class="card-title">Safe System of Work (SSOW)</h2>
+  <div class="ssow-meta">
+    <span><strong>Zone:</strong> {{ ssow.zone_label }}</span>
+    <span><strong>Prepared by:</strong> {{ ssow.prepared_by }}</span>
+    <span><strong>Approved by:</strong> {{ ssow.approved_by }}</span>
+    <span><strong>Date:</strong> {{ ssow.date_created }}</span>
+    <span><strong>Review Date:</strong> {{ ssow.review_date }}</span>
+    <span><strong>Version:</strong> {{ ssow.version }}</span>
+  </div>
+  <p class="zone-desc">{{ ssow.zone_description }}</p>
+
+  {% for step in ssow.hazard_steps %}
+  {% set step_colour = risk_colours.get(step.risk_band, '#666') %}
+  <div class="ssow-step" style="border-left: 4px solid {{ step_colour }};">
+    <div class="ssow-step-header">
+      <span class="step-number">Step {{ step.step }}</span>
+      <span class="step-hazard">{{ step.hazard_label }}</span>
+      <span class="band-pill" style="background: {{ step_colour }};">{{ step.risk_band | upper }} — {{ step.risk_score }}/25</span>
+    </div>
+    <p class="step-description">{{ step.hazard_description }}</p>
+
+    {% if step.ppe_required %}
+    <div class="ssow-subsection">
+      <strong>PPE Required:</strong>
+      <ul class="ppe-list">
+        {% for ppe in step.ppe_required %}<li>{{ ppe }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="ssow-subsection">
+      <strong>Safe Procedures &amp; Controls:</strong>
+      <ol class="procedure-list">
+        {% for proc in step.safe_procedures %}<li>{{ proc }}</li>{% endfor %}
+      </ol>
+    </div>
+
+    <div class="ssow-footer">
+      <span><strong>Responsible:</strong> {{ step.responsible_person }}</span>
+      {% if step.legislation %}
+        <span><strong>Legislation:</strong> {{ step.legislation | join(' | ') }}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+
+  <div class="emergency-contacts-box">
+    <h3>Emergency Contacts</h3>
+    <ul>
+      <li>Emergency Services: <strong>{{ ssow.emergency_contacts.emergency_services }}</strong></li>
+      <li>HSA Infoline: <strong>{{ ssow.emergency_contacts.hsa_infoline }}</strong></li>
+      <li>First Aid Location: <strong>{{ ssow.emergency_contacts.first_aid_location }}</strong></li>
+    </ul>
+  </div>
+</div>
+
+<!-- CAPA Section -->
+<div class="card">
+  <h2 class="card-title">CAPA Plan — Corrective &amp; Preventive Actions</h2>
+  <div class="capa-meta">
+    <span><strong>Total Actions:</strong> {{ capa.summary.total_actions }}</span>
+    <span><strong>HSA Notification Required:</strong>
+      {% if capa.summary.hsa_notification_required > 0 %}
+        <span class="hsa-alert">YES — {{ capa.summary.hsa_notification_required }} item(s)</span>
+      {% else %}No{% endif %}
+    </span>
+  </div>
+  <p class="escalation-note">{{ capa.escalation_policy }}</p>
+
+  {% for action in capa.actions %}
+  {% set ac_colour = risk_colours.get(action.risk_band, '#666') %}
+  <div class="capa-action" style="border-left: 4px solid {{ ac_colour }};">
+    <div class="capa-action-header">
+      <span class="capa-ref">{{ action.ref }}</span>
+      <span class="band-pill" style="background: {{ ac_colour }};">{{ action.risk_band | upper }}</span>
+      <span class="sla-badge">⏱ {{ action.sla_timeframe }}</span>
+      {% if action.hsa_notification_required %}
+        <span class="hsa-notify-badge">HSA NOTIFY</span>
+      {% endif %}
+    </div>
+
+    <div class="capa-body">
+      <p class="capa-hazard-desc">{{ action.hazard_description }}</p>
+
+      <div class="capa-row">
+        <div class="capa-col">
+          <strong>Corrective Action (fix now):</strong>
+          <p>{{ action.corrective_action }}</p>
+        </div>
+        <div class="capa-col">
+          <strong>Preventive Action (long-term):</strong>
+          <p>{{ action.preventive_action }}</p>
+        </div>
+      </div>
+
+      <div class="capa-footer">
+        <span><strong>Owner:</strong> {{ action.responsible_person }}</span>
+        <span><strong>Deadline:</strong> {{ action.deadline }}</span>
+        <span><strong>Escalation:</strong> {{ action.escalation_path }}</span>
+        <span><strong>Verification:</strong> {{ action.verification_method }}</span>
+        <span class="capa-status status-{{ action.status }}">{{ action.status | upper }}</span>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Actions -->
+<div class="result-actions">
+  <a href="{{ url_for('view_report', filename=entry.report_file) }}" class="btn btn-primary" target="_blank">📄 View Full Report</a>
+  <a href="{{ url_for('index') }}" class="btn btn-secondary">+ New Assessment</a>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Dashboard</a>
+</div>
+
+<!-- Acknowledgement -->
+<div class="card ack-card">
+  <h3 class="card-title">Staff Acknowledgement</h3>
+  <p>By signing below, I confirm that I have read and understood this Safe System of Work and will comply with all procedures outlined.</p>
+  <div class="ack-fields">
+    <div class="ack-field"><label>Name:</label><div class="sig-line"></div></div>
+    <div class="ack-field"><label>Role:</label><div class="sig-line"></div></div>
+    <div class="ack-field"><label>Date:</label><div class="sig-line"></div></div>
+    <div class="ack-field"><label>Signature:</label><div class="sig-line"></div></div>
+  </div>
+</div>
+{% endblock %}

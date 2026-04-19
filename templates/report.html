@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Risk Assessment Report — {{ assessment.zone_label }} — {{ ssow.date_created }}</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Arial, sans-serif; font-size: 11pt; color: #1a1a1a; line-height: 1.5; padding: 20mm; }
+    .report-header { border-bottom: 3px solid #e00; padding-bottom: 12px; margin-bottom: 20px; }
+    .report-header h1 { font-size: 18pt; color: #e00; }
+    .report-header p { color: #555; font-size: 10pt; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0; font-size: 10pt; }
+    .meta-item strong { display: inline-block; width: 140px; }
+    h2 { font-size: 13pt; color: #c00; margin: 24px 0 10px; border-bottom: 1px solid #ddd; padding-bottom: 4px; }
+    h3 { font-size: 11pt; margin: 14px 0 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin: 10px 0; }
+    th { background: #c00; color: #fff; padding: 6px 8px; text-align: left; }
+    td { padding: 5px 8px; border: 1px solid #ccc; vertical-align: top; }
+    tr:nth-child(even) td { background: #f9f9f9; }
+    .band-pill { display: inline-block; padding: 2px 8px; border-radius: 12px; color: #fff; font-size: 8.5pt; font-weight: bold; }
+    .hazard-block { border-left: 4px solid #ccc; padding: 10px 12px; margin: 12px 0; background: #fafafa; }
+    .capa-block { border-left: 4px solid #ccc; padding: 10px 12px; margin: 10px 0; }
+    .ssow-block { border-left: 4px solid #ccc; padding: 10px 12px; margin: 12px 0; background: #fff9f0; }
+    ul, ol { padding-left: 18px; }
+    li { margin: 2px 0; }
+    .alert-critical { background: #fde8e8; border: 2px solid #c00; padding: 10px; margin: 12px 0; border-radius: 4px; }
+    .summary-stats { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 12px 0; }
+    .stat { text-align: center; padding: 8px; border: 1px solid #ddd; border-radius: 4px; }
+    .stat .num { font-size: 18pt; font-weight: bold; display: block; }
+    .stat .lbl { font-size: 8pt; color: #555; }
+    .capa-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .ack-section { margin-top: 30px; border: 1px solid #999; padding: 16px; }
+    .ack-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+    .sig-line { border-bottom: 1px solid #333; height: 24px; margin-top: 6px; }
+    .footer { margin-top: 30px; font-size: 8.5pt; color: #777; border-top: 1px solid #ddd; padding-top: 8px; }
+    @media print { body { padding: 10mm; } }
+  </style>
+</head>
+<body>
+
+<div class="report-header">
+  <h1>Health &amp; Safety Risk Assessment Report</h1>
+  <p><strong>{{ ssow.store_name }}</strong> &bull; {{ ssow.store_address }}</p>
+  <p>Zone: <strong>{{ ssow.zone_label }}</strong> &bull; Date: <strong>{{ ssow.date_created }}</strong> &bull; Generated: {{ generated_at }}</p>
+  <p>Prepared by: <strong>{{ ssow.prepared_by }}</strong> &bull; Approved by: <strong>{{ ssow.approved_by }}</strong> &bull; Version: {{ ssow.version }}</p>
+</div>
+
+{% if assessment.immediate_action_required %}
+<div class="alert-critical">
+  <strong>⚠ IMMEDIATE ACTION REQUIRED:</strong> {{ assessment.immediate_action_description }}
+</div>
+{% endif %}
+
+<h2>1. Executive Summary</h2>
+<p>{{ assessment.summary }}</p>
+
+<div class="summary-stats">
+  <div class="stat"><span class="num">{{ assessment.hazards | length }}</span><span class="lbl">Hazards</span></div>
+  <div class="stat"><span class="num">{{ capa.summary.total_actions }}</span><span class="lbl">CAPA Actions</span></div>
+  <div class="stat" style="border-color:#b71c1c;"><span class="num" style="color:#b71c1c;">{{ capa.summary.by_risk_band.critical }}</span><span class="lbl">Critical</span></div>
+  <div class="stat" style="border-color:#e65100;"><span class="num" style="color:#e65100;">{{ capa.summary.by_risk_band.high }}</span><span class="lbl">High</span></div>
+  <div class="stat" style="border-color:#f57f17;"><span class="num" style="color:#f57f17;">{{ capa.summary.by_risk_band.medium }}</span><span class="lbl">Medium</span></div>
+  <div class="stat" style="border-color:#2e7d32;"><span class="num" style="color:#2e7d32;">{{ capa.summary.by_risk_band.low }}</span><span class="lbl">Low</span></div>
+</div>
+
+<h2>2. Hazard Register</h2>
+<table>
+  <thead>
+    <tr><th>#</th><th>Category</th><th>Description</th><th>Likelihood</th><th>Severity</th><th>Score</th><th>Band</th><th>Responsible</th></tr>
+  </thead>
+  <tbody>
+    {% for h in assessment.hazards %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>{{ h.category | replace('_', ' ') | title }}</td>
+      <td>{{ h.description }}</td>
+      <td>{{ h.likelihood }} ({{ h.likelihood_label }})</td>
+      <td>{{ h.severity }} ({{ h.severity_label }})</td>
+      <td><strong style="color: {{ risk_colours.get(h.risk_band, '#333') }};">{{ h.risk_score }}</strong></td>
+      <td><span class="band-pill" style="background: {{ risk_colours.get(h.risk_band, '#888') }};">{{ h.risk_band | upper }}</span></td>
+      <td>{{ h.responsible_person }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+
+<h2>3. Safe System of Work (SSOW)</h2>
+<p><em>Zone: {{ ssow.zone_label }} — {{ ssow.zone_description }}</em></p>
+<p><strong>Typical activities:</strong> {{ ssow.typical_activities | join(', ') }}</p>
+
+{% for step in ssow.hazard_steps %}
+<div class="ssow-block" style="border-color: {{ risk_colours.get(step.risk_band, '#ccc') }};">
+  <h3>Step {{ step.step }}: {{ step.hazard_label }}
+    <span class="band-pill" style="background: {{ risk_colours.get(step.risk_band, '#888') }};">{{ step.risk_band | upper }} {{ step.risk_score }}/25</span>
+  </h3>
+  <p>{{ step.hazard_description }}</p>
+  {% if step.ppe_required %}
+    <p><strong>PPE Required:</strong> {{ step.ppe_required | join(', ') }}</p>
+  {% endif %}
+  <strong>Safe Procedures:</strong>
+  <ol>{% for p in step.safe_procedures %}<li>{{ p }}</li>{% endfor %}</ol>
+  <p><small><strong>Responsible:</strong> {{ step.responsible_person }} &bull; <strong>Legislation:</strong> {{ step.legislation | join(' | ') }}</small></p>
+</div>
+{% endfor %}
+
+<p><strong>Emergency contacts:</strong>
+  Emergency services: {{ ssow.emergency_contacts.emergency_services }} &bull;
+  HSA Infoline: {{ ssow.emergency_contacts.hsa_infoline }} &bull;
+  First Aid: {{ ssow.emergency_contacts.first_aid_location }}
+</p>
+
+<h2>4. CAPA Plan</h2>
+<p>{{ capa.escalation_policy }}</p>
+<p><strong>Review cadence:</strong> {{ capa.review_cadence }}</p>
+
+{% for action in capa.actions %}
+<div class="capa-block" style="border-color: {{ risk_colours.get(action.risk_band, '#ccc') }};">
+  <h3>{{ action.ref }} — {{ action.hazard_category | replace('_', ' ') | title }}
+    <span class="band-pill" style="background: {{ risk_colours.get(action.risk_band, '#888') }};">{{ action.risk_band | upper }}</span>
+    {% if action.hsa_notification_required %}<span class="band-pill" style="background:#b71c1c;">HSA NOTIFY</span>{% endif %}
+  </h3>
+  <p>{{ action.hazard_description }}</p>
+  <div class="capa-two-col">
+    <div><strong>Corrective Action:</strong><p>{{ action.corrective_action }}</p></div>
+    <div><strong>Preventive Action:</strong><p>{{ action.preventive_action }}</p></div>
+  </div>
+  <p><small>
+    <strong>Owner:</strong> {{ action.responsible_person }} &bull;
+    <strong>Deadline:</strong> {{ action.deadline }} ({{ action.sla_timeframe }}) &bull;
+    <strong>Escalation:</strong> {{ action.escalation_path }} &bull;
+    <strong>Verification:</strong> {{ action.verification_method }}
+  </small></p>
+</div>
+{% endfor %}
+
+<h2>5. Legislative References</h2>
+<ul>
+  {% for ref in ssow.primary_legislation %}<li>{{ ref }}</li>{% endfor %}
+</ul>
+
+<div class="ack-section">
+  <h2 style="margin:0 0 8px; border:none;">Staff Acknowledgement</h2>
+  <p>I confirm that I have read and understood this Risk Assessment and Safe System of Work and will comply with all procedures.</p>
+  <div class="ack-grid">
+    <div><label>Name</label><div class="sig-line"></div></div>
+    <div><label>Role</label><div class="sig-line"></div></div>
+    <div><label>Date</label><div class="sig-line"></div></div>
+    <div><label>Signature</label><div class="sig-line"></div></div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Document Reference: RA-{{ ssow.zone }}-{{ ssow.date_created }} &bull; Version {{ ssow.version }} &bull; Review Date: {{ ssow.review_date }}</p>
+  <p>Generated by AI Risk Assessment System &bull; Tesco Donnybrook &bull; Compliant with Safety, Health and Welfare at Work Act 2005 and HSA Guidelines</p>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Triage Result — Tesco Donnybrook{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1>⚡ Triage Result</h1>
+</div>
+
+{% set colour = risk_colours.get(result.risk_band, '#666') %}
+<div class="triage-result-layout">
+  <div class="card risk-summary-card" style="border-left: 6px solid {{ colour }};">
+    <div class="risk-band-hero" style="color: {{ colour }};">
+      <span class="risk-band-label">{{ result.risk_band | upper }}</span>
+      <span class="risk-score-badge" style="background: {{ colour }};">{{ result.risk_score }} / 25</span>
+    </div>
+
+    <div class="triage-details">
+      <div class="detail-row">
+        <span class="detail-label">Hazard Category:</span>
+        <span class="detail-value">{{ result.category | replace('_', ' ') | title }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Zone:</span>
+        <span class="detail-value">{{ result.zone | replace('_', ' ') | title }}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Likelihood:</span>
+        <span class="detail-value">{{ result.likelihood }} / 5</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Severity:</span>
+        <span class="detail-value">{{ result.severity }} / 5</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Escalate to Manager:</span>
+        <span class="detail-value {% if result.escalate %}escalate-yes{% else %}escalate-no{% endif %}">
+          {% if result.escalate %}YES — notify manager now{% else %}No — manage at team level{% endif %}
+        </span>
+      </div>
+    </div>
+
+    <div class="immediate-action-box" style="border-color: {{ colour }}; background: {{ colour }}18;">
+      <h3>Immediate Action Required</h3>
+      <p>{{ result.immediate_action }}</p>
+    </div>
+  </div>
+
+  <div class="triage-actions-panel">
+    <div class="card">
+      <h3 class="card-title">Next Steps</h3>
+      <ol class="next-steps">
+        <li>Take the immediate action above right now.</li>
+        {% if result.escalate %}
+          <li><strong>Notify your manager immediately.</strong></li>
+        {% endif %}
+        <li>Complete a full risk assessment if the hazard is ongoing.</li>
+        <li>Log this observation in the store incident/near-miss book.</li>
+        <li>Monitor until the hazard is fully resolved.</li>
+      </ol>
+      <div class="action-buttons">
+        <a href="{{ url_for('index') }}" class="btn btn-primary">Full Assessment →</a>
+        <a href="{{ url_for('triage') }}" class="btn btn-secondary">New Triage</a>
+      </div>
+    </div>
+    <div class="card info-card">
+      <h3 class="card-title">Emergency Contacts</h3>
+      <ul class="contact-list">
+        <li>Emergency services: <strong>999 / 112</strong></li>
+        <li>HSA Infoline: <strong>1890 289 389</strong></li>
+        <li>First aid room: <strong>Adjacent to staff canteen</strong></li>
+      </ul>
+    </div>
+  </div>
+</div>
+{% endblock %}
